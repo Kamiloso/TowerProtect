@@ -1,19 +1,19 @@
 ﻿using TowerProtect.Domain.Inventions.Networking;
-using TowerProtect.Domain.Model.Unions;
+using TowerProtect.Domain.Model.Batches;
 
 namespace TowerProtect.App.Networking.Packets.Requests;
 
 public readonly record struct InputDto(
     double Rotation,
     bool IsMoving,
-    bool IsShooting) : IPacket
+    bool IsAttacking) : IPacket
 {
     public static int Identifier => 2;
 
-    public InputUnion ToInputUnion() => new()
+    public InputBatch ToInputBatch() => new()
     {
         Rotation = Rotation,
         IsMoving = IsMoving,
-        IsShooting = IsShooting,
+        IsAttacking = IsAttacking,
     };
 }

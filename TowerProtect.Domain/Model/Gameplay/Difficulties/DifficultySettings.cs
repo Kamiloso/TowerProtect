@@ -8,20 +8,20 @@ namespace TowerProtect.Domain.Model.Gameplay.Difficulties;
 
 public record DifficultySettings
 {
-    public required (int Min, int Max) ScoreRange { get; init; }
-    public required (double Min, double Max) WaitingTimeRange { get; init; }
-    public required (int Min, int Max) BurstSizeRange { get; init; }
+    public required Range<int> ScoreRange { get; init; }
+    public required Range<double> WaitingTime { get; init; }
+    public required Range<int> BurstSize { get; init; }
     public required ImmutableArray<(double Chance, EntityType Entity)> Odds { get; init; }
 
     public bool ContainsScore(int score)
-        => score >= ScoreRange.Min && score < ScoreRange.Max;
+        => ScoreRange.Contains(score);
 
     public double GetWaitingTime(Random rng)
-        => rng.NextDouble() * (WaitingTimeRange.Max - WaitingTimeRange.Min) + WaitingTimeRange.Min;
+        => WaitingTime.NextDouble(rng);
 
     public IEnumerable<EntityType> GetEnemyBurst(Random rng)
     {
-        int burstSize = rng.Next(BurstSizeRange.Min, BurstSizeRange.Max);
+        int burstSize = BurstSize.NextInt(rng);
 
         for (int i = 0; i < burstSize; i++)
         {

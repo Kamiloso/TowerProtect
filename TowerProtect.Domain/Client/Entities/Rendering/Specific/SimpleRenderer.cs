@@ -7,18 +7,18 @@ using TowerProtect.Domain.Model.Gameplay.Entities;
 
 namespace TowerProtect.Domain.Client.Entities.Rendering.Specific;
 
-internal class SimpleRenderer(EntityType type) : EntityRenderer
+internal class SimpleRenderer(EntityType entityType) : EntityRenderer
 {
-    protected EntityType Type { get; } = type;
+    protected EntityType EntityType { get; } = entityType;
 
-    protected override Animated<IRenderable> Animate(Guid guid, bool isMain)
-        => new(_ => Body(isMain, guid.GetHashCode()));
+    protected override Animated<IRenderable> Animate(bool isMain, Guid guid)
+        => new(_ => SimpleBody(isMain, guid.GetHashCode()));
 
-    protected Sprite Body(bool isMain, int sortEntropy)
+    protected Sprite SimpleBody(bool isMain, int sortEntropy)
         => new(
-            textureName: Type.GetTextureName(),
-            side: Type.GetSide(),
-            displayLayer: Type.GetDisplayLayer(isMain),
+            textureName: EntityType.GetTextureName(),
+            side: EntityType.GetSide(),
+            displayLayer: EntityType.GetDisplayLayer(isMain),
             sortEntropy: sortEntropy
         );
 }

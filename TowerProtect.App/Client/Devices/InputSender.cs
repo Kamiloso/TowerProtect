@@ -29,7 +29,7 @@ internal class InputSender(
             clientRouter.Send(new InputDto(
                 Rotation: Math.Atan2(movementDirection.y, movementDirection.x),
                 IsMoving: inputSystem.IsMousePressed(1) || inputSystem.IsKeyPressed("Space"),
-                IsShooting: inputSystem.IsMousePressed(0)
+                IsAttacking: inputSystem.IsMousePressed(0)
             ));
         });
     }

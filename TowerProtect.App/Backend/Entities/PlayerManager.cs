@@ -1,42 +1,41 @@
 ﻿using AutoInterfaceAttributes;
 using System;
-using TowerProtect.App.Networking.Backend;
-using TowerProtect.App.Networking.Packets.Requests;
-using TowerProtect.App.Networking.Packets.Responses;
-using TowerProtect.Domain.Backend.Entities.Systems;
-using TowerProtect.Domain.Backend.Tiles;
-using TowerProtect.Domain.Inventions.Interfaces;
+using System.Collections.Generic;
+using TowerProtect.App.Backend.Progress;
+using TowerProtect.Domain.Backend.Entities.World.ControllerImpl;
+using TowerProtect.Domain.Model.Batches;
 
-namespace TowerProtect.App.Backend;
-
-partial interface IPlayerManager : IStartAware;
+namespace TowerProtect.App.Backend.Entities;
 
 [AutoInterface]
-internal class PlayerManager(
-    IBackendRouter backendRouter,
-    IPlayerSystem playerSystem,
-    ITilemap tilemap) : IPlayerManager
+internal class PlayerManager(ISpawnSystem spawnSystem) : IPlayerManager
 {
-    public void Start()
+    private readonly Dictionary<long, ManualController> _controllers = [];
+
+    public bool Exists(long client)
+        => _controllers.ContainsKey(client);
+
+    public bool TrySpawn(long client, out Guid guid)
     {
-        backendRouter.Subscribe<HelloDto>(OnHello);
-        backendRouter.Subscribe<InputDto>(OnInput);
+        if (_controllers.ContainsKey(client))
+        {
+			guid = Guid.Empty;
+			return false;
+		}
+
+        var controller = new ManualController();
+        _controllers.Add(client, controller);
+
+        guid = spawnSystem.SpawnPlayer(controller);
+
+        return true;
     }
 
-    public void OnHello(long client, HelloDto helloDto)
+    public void AcceptInput(long client, InputBatch inputBatch)
     {
-        if (!playerSystem.TrySpawn(client, out Guid guid))
+        if (!_controllers.TryGetValue(client, out var controller))
             return;
 
-        backendRouter.Send(client, new InitializeDto(
-            PlayerGuid: guid,
-            Tilemap: tilemap.CollectTilemapData()
-        ));
-    }
-
-    public void OnInput(long client, InputDto inputDto)
-    {
-        var inputUnion = inputDto.ToInputUnion();
-        playerSystem.AcceptInput(client, inputUnion);
+        controller.AcceptInput(inputBatch);
     }
 }

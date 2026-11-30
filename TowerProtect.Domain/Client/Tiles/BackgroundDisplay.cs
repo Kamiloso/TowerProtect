@@ -8,7 +8,7 @@ using TowerProtect.Domain.Client.Rendering.Camera;
 
 namespace TowerProtect.Domain.Client.Tiles;
 
-internal class BackgroundDisplay(int range) : ISpriteRenderingAware
+public class BackgroundDisplay(int range) : ISpriteRenderingAware
 {
     private const int K = 11;
     private const int R = 5;

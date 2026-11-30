@@ -10,7 +10,7 @@ using TowerProtect.Domain.Model.Gameplay.Tiles;
 
 namespace TowerProtect.Domain.Client.Tiles;
 
-internal class TilemapDisplay(int range, Func<Vec2Int, TileData> populator) : ISpriteRenderingAware
+public class TilemapDisplay(int range, Func<Vec2Int, TileData> populator) : ISpriteRenderingAware
 {
     private readonly Area<TileData> _area = new(range, populator);
 

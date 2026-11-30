@@ -10,10 +10,11 @@ public record DynamicCollider : IUpdateAware
 {
     public required Vec2 Position { get; set; }
     public required Vec2 Size { get; set; }
-    public required double Drag { get; set; }
+    public required Vec2 Velocity { get; set; }
+    public required double ExponentialDrag { get; set; }
+    public required double LinearDrag { get; set; }
     public required double Bounciness { get; set; }
 
-    public Vec2 Velocity { get; set; } = Vec2.Zero;
     public Rect RectArea => new(Position, Size);
 
     public event Action<DynamicCollider, double>? OnUpdateEvent;
@@ -25,7 +26,7 @@ public record DynamicCollider : IUpdateAware
         OnUpdateEvent?.Invoke(this, deltaTime);
     }
 
-    internal void Move(double deltaTime, IReadOnlyList<StaticCollider> colliders)
+    public void Move(double deltaTime, IReadOnlyList<StaticCollider> colliders)
     {
         int iterations = MaxBounceIterations;
 
@@ -34,26 +35,38 @@ public record DynamicCollider : IUpdateAware
             Vec2 p1 = Position;
             Vec2 p2 = Position + deltaTime * Velocity;
 
-            _colliders = colliders;
-            _colliders = WouldCollideAt(p1) ? [] : colliders;
+            UpdateActiveColliders(p1, colliders);
 
             var (finalPosition, timeElapsed, isHorizontal, isVertical) = MoveStraight(p1, p2, deltaTime);
 
             Position = finalPosition;
-            Velocity *= Math.Exp(-Drag * timeElapsed);
-
-            if (isHorizontal)
-            {
-                Velocity = new Vec2(-Velocity.x * Bounciness, Velocity.y);
-            }
-
-            if (isVertical)
-            {
-                Velocity = new Vec2(Velocity.x, -Velocity.y * Bounciness);
-            }
+            ApplyDrag(timeElapsed);
+            Bounce(isHorizontal, isVertical);
 
             deltaTime -= timeElapsed;
         }
+    }
+
+    private void UpdateActiveColliders(Vec2 position, IReadOnlyList<StaticCollider> colliders)
+    {
+        _colliders = colliders;
+        _colliders = WouldCollideAt(position) ? [] : colliders;
+    }
+
+    private void ApplyDrag(double timeElapsed)
+    {
+        Velocity *= Math.Exp(-ExponentialDrag * timeElapsed);
+
+        double speed = Vec2.Distance(Vec2.Zero, Velocity);
+        double drop = LinearDrag * timeElapsed;
+        Velocity = speed <= drop ? Vec2.Zero : Velocity * ((speed - drop) / speed);
+    }
+
+    private void Bounce(bool isHorizontal, bool isVertical)
+    {
+        double vx = isHorizontal ? -Velocity.x * Bounciness : Velocity.x;
+        double vy = isVertical ? -Velocity.y * Bounciness : Velocity.y;
+        Velocity = new Vec2(vx, vy);
     }
 
     private Collision MoveStraight(Vec2 p1, Vec2 p2, double deltaTime)

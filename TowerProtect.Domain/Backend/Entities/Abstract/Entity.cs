@@ -1,52 +1,39 @@
 ﻿using System;
+using TowerProtect.Domain.Backend.Entities.World;
 using TowerProtect.Domain.Model.Gameplay.Entities;
 using TowerProtect.Domain.Model.Vectors;
 
 namespace TowerProtect.Domain.Backend.Entities.Abstract;
 
-internal abstract class Entity(Vec2 position, double rotation, byte health)
+public abstract class Entity(Vec2 position, double rotation, int health)
 {
     public Guid Guid { get; } = Guid.NewGuid();
 
-    public abstract EntityType Type { get; }
-    public abstract bool IsDamageable { get; }
-    public virtual bool IsRendered => true;
-    public virtual bool IsRoot => false;
+    public ILocalEntityEnvironment? Environment { get; set; }
+    public bool IsAttached => Environment is not null;
 
     public Vec2 Position { get; protected set; } = position;
     public double Rotation { get; protected set; } = rotation;
+    public int Health { get; private set; } = health;
 
-    public byte MaxHealth { get; } = health;
-    public byte Health { get; private set; } = health;
-    public bool IsAlive { get; private set; } = true;
+    public abstract EntityType Type { get; }
+    public virtual bool RenderingActive => true;
+    public virtual bool IsRoot => false;
 
     public EntityData EntityData => new(Guid, Type, Position, Rotation);
-    public Vec2 PointVector => Vec2.Right.Rotate(Rotation);
 
-    public event Action? OnDeathEvent;
-    public event Action<Vec2, EntityType>? OnSummonEvent;
-    public event Action<Vec2, double, EntityType>? OnShootEvent;
-
-    protected void Summon(Vec2 position, EntityType entityType)
-        => OnSummonEvent?.Invoke(position, entityType);
-
-    protected void Shoot(Vec2 position, double rotation, EntityType projectileType)
-        => OnShootEvent?.Invoke(position, rotation, projectileType);
-
-    public virtual bool ApplyDamage()
+    public void Damage(int dmg)
     {
-        if (IsDamageable && IsAlive && --Health <= 0)
+        Health = dmg < Health ? Health - dmg : 0;
+        if (Health == 0)
         {
             BeforeDeath();
-
-            OnDeathEvent?.Invoke();
-            IsAlive = false;
-
-            return true;
+            Environment?.Detach(this);
+            Environment = null;
         }
-
-        return false;
     }
+
+    public void Kill() => Damage(int.MaxValue);
 
     protected virtual void BeforeDeath() { }
 }

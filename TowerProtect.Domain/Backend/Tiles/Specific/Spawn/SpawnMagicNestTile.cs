@@ -4,11 +4,11 @@ using TowerProtect.Domain.Model.Gameplay.Tiles;
 
 namespace TowerProtect.Domain.Backend.Tiles.Specific.Spawn;
 
-internal sealed class SpawnMagicNestTile : SpawnTile
+public sealed class SpawnMagicCrystalTile : SpawnTile
 {
-    private SpawnMagicNestTile() : base() { }
-    public static SpawnMagicNestTile Instance { get; } = new();
+    private SpawnMagicCrystalTile() : base() { }
+    public static SpawnMagicCrystalTile Instance { get; } = new();
 
-    public override TileType Type => TileType.SpawnMagicNest;
-    public override EntityType SpawnEntityType => EntityType.MagicNest;
+    public override TileType Type => TileType.SpawnMagicCrystal;
+    public override EntityType SpawnEntityType => EntityType.MagicCrystal;
 }

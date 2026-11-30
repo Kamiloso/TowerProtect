@@ -5,7 +5,7 @@ using TowerProtect.Domain.Model.Gameplay.Entities;
 
 namespace TowerProtect.Domain.Client.Entities;
 
-internal class SmoothEntity : IUpdateAware
+public class SmoothEntity : IUpdateAware
 {
     private readonly PositionInterpolator _positionItp = new();
     private readonly RotationInterpolator _rotationItp = new();

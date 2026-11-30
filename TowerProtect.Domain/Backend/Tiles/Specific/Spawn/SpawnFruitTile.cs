@@ -4,7 +4,7 @@ using TowerProtect.Domain.Model.Gameplay.Tiles;
 
 namespace TowerProtect.Domain.Backend.Tiles.Specific.Spawn;
 
-internal sealed class SpawnFruitTile : SpawnTile
+public sealed class SpawnFruitTile : SpawnTile
 {
     private SpawnFruitTile() : base() { }
     public static SpawnFruitTile Instance { get; } = new();

@@ -16,9 +16,9 @@ internal class RotationInterpolator : InterpolatorBase<double>
             return value;
         }
 
-        double delta = (value - _lastUnwrappedAngle) % (2.0 * Math.PI);
-        if (delta > Math.PI) delta -= 2.0 * Math.PI;
-        if (delta < -Math.PI) delta += 2.0 * Math.PI;
+        double delta = (value - _lastUnwrappedAngle) % Math.Tau;
+        if (delta > Math.PI) delta -= Math.Tau;
+        if (delta < -Math.PI) delta += Math.Tau;
 
         _lastUnwrappedAngle += delta;
         
@@ -29,8 +29,8 @@ internal class RotationInterpolator : InterpolatorBase<double>
     {
         double result = CatmullRom(p0, p1, p2, p3, t, t2, t3);
 
-        double normalized = result % (2.0 * Math.PI);
-        if (normalized < 0.0) normalized += 2.0 * Math.PI;
+        double normalized = result % Math.Tau;
+        if (normalized < 0.0) normalized += Math.Tau;
 
         return normalized;
     }

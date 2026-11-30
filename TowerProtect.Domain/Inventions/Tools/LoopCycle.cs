@@ -6,6 +6,11 @@ public class LoopCycle(double interval)
 {
     private double _accumulator;
 
+    public void Reset()
+    {
+        _accumulator = 0.0;
+    }
+
     public void Invoke(double deltaTime, Action onCycle)
     {
         int frames = AccumulateFrames(deltaTime);
@@ -15,12 +20,12 @@ public class LoopCycle(double interval)
         }
     }
 
-    public void StackInvoke(double deltaTime, Action<int> onCycle)
+    public void StackInvoke(double deltaTime, Action<int> onStackCycle)
     {
         int frames = AccumulateFrames(deltaTime);
         if (frames > 0)
         {
-            onCycle(frames);
+            onStackCycle(frames);
         }
     }
 

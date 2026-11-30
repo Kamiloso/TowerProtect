@@ -1,9 +1,11 @@
 ﻿using AutoInterfaceAttributes;
 using System.Collections.Generic;
+using TowerProtect.App.Backend.Composition;
 using TowerProtect.App.Backend.Entities;
+using TowerProtect.App.Backend.Physics;
+using TowerProtect.App.Backend.Progress;
+using TowerProtect.App.Backend.Tiles;
 using TowerProtect.App.Networking.Backend;
-using TowerProtect.Domain.Backend.Entities;
-using TowerProtect.Domain.Backend.Tiles;
 using TowerProtect.Domain.Inventions.Interfaces;
 
 namespace TowerProtect.App.Backend;
@@ -13,21 +15,21 @@ partial interface IBackendOrchestrator : IAwareChain;
 [AutoInterface]
 internal class BackendOrchestrator(
     IBackendRouter backendRouter,
-    ITilemap tilemap,
+    ITileManager tileManager,
     ICollisionGrid collisionGrid,
-    IEntityManager entityManager,
-    IPlayerManager playerManager,
-	IEntitySystem entitySystem,
+    IEntityInvoker entityInvoker,
+    IPlayerInvoker playerInvoker,
+	IEntityManager entityManager,
     ISpawnSystem spawnSystem,
     IBroadcastSender broadcastSender) : IBackendOrchestrator
 {
     IEnumerable<object> IAwareChain.Children => [
         backendRouter,
-        tilemap,
+        tileManager,
         collisionGrid,
+        entityInvoker,
+        playerInvoker,
         entityManager,
-        playerManager,
-        entitySystem,
         spawnSystem,
         broadcastSender,
     ];

@@ -4,7 +4,7 @@ using TowerProtect.Domain.Model.Gameplay.Tiles;
 
 namespace TowerProtect.Domain.Backend.Tiles.Specific.Spawn;
 
-internal sealed class SpawnAnimalTile : SpawnTile
+public sealed class SpawnAnimalTile : SpawnTile
 {
     private SpawnAnimalTile() : base() { }
     public static SpawnAnimalTile Instance { get; } = new();

@@ -8,6 +8,6 @@ namespace TowerProtect.Domain.Client.Entities.Rendering.Specific;
 
 internal sealed class EmptyRenderer : EntityRenderer
 {
-    protected override Animated<IRenderable> Animate(Guid guid, bool _)
+    protected override Animated<IRenderable> Animate(bool isMain, Guid guid)
         => new(_ => NoSprites.Instance);
 }

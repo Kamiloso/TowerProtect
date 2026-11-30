@@ -2,7 +2,6 @@
 using System;
 using TowerProtect.Domain.Config;
 using TowerProtect.Domain.Model.Vectors;
-using static TowerProtect.Domain.Config.CameraConfig;
 
 namespace TowerProtect.Domain.Client.Rendering.Camera;
 

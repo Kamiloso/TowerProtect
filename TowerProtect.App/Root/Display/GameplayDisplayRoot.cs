@@ -1,14 +1,14 @@
 ﻿using System.Collections.Generic;
 using TowerProtect.Domain.Client.Rendering.Camera;
 using TowerProtect.Domain.Client.Entities;
-using TowerProtect.Domain.Display.Tiles;
 using TowerProtect.Domain.Client.Rendering.Sprites;
+using TowerProtect.App.Client.Display;
 
 namespace TowerProtect.App.Root.Display;
 
 internal class GameplayDisplayRoot(
-    IWorldDisplay worldDisplay,
-    IEntitiesDisplay entitiesDisplay,
+    ITerrainDisplayManager terrainDisplayManager,
+    IEntityDisplayManager entityDisplayManager,
     ICameraView cameraView) : IDisplayRoot
 {
     private readonly List<Sprite> _targetSprites = [];
@@ -17,8 +17,8 @@ internal class GameplayDisplayRoot(
     {
         _targetSprites.Clear();
 
-        worldDisplay.RenderSprites(_targetSprites, cameraView);
-        entitiesDisplay.RenderSprites(_targetSprites, cameraView);
+        terrainDisplayManager.RenderSprites(_targetSprites, cameraView);
+        entityDisplayManager.RenderSprites(_targetSprites, cameraView);
 
         return _targetSprites;
     }

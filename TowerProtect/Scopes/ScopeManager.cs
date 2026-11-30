@@ -9,12 +9,12 @@ namespace TowerProtect.Scopes;
 internal sealed class ScopeManager(IServiceProvider serviceProvider)
     : IScopeSwitcher, IScopeExchanger, IServiceLocator, IDisposable
 {
-    public StartData StartData { get; private set; } = new StartMenuData();
+    public StartScope StartData { get; private set; } = new StartMenuScope();
 
     private IServiceScope _currentScope = serviceProvider.CreateScope();
-    private StartData? _nextStartData; // not null -> delayed
+    private StartScope? _nextStartData; // not null -> delayed
 
-    public void SwitchScope<T>(T startData) where T : StartData
+    public void SwitchScope<T>(T startData) where T : StartScope
     {
         _nextStartData = startData;
     }

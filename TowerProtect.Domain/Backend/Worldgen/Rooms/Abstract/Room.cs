@@ -45,7 +45,7 @@ internal abstract class Room
         'n' => TileType.SpawnAnimal,
         'M' => TileType.SpawnMonster,
         'o' => TileType.SpawnFruit,
-        '$' => TileType.SpawnMagicNest,
+        '$' => TileType.SpawnMagicCrystal,
         _ => throw new ArgumentException($"Invalid tile type: {c}")
     };
 

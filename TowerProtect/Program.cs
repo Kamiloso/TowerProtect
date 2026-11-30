@@ -9,8 +9,6 @@ using TowerProtect.App.Networking.Connectors;
 using TowerProtect.App.Root.App;
 using TowerProtect.App.Root.Display;
 using TowerProtect.Domain.Backend.Worldgen;
-using TowerProtect.Domain.Backend.Tiles;
-using TowerProtect.Domain.Display.Tiles;
 using TowerProtect.Framework.App;
 using TowerProtect.Framework.Other;
 using TowerProtect.Framework.Rendering;
@@ -22,19 +20,20 @@ using TowerProtect.Domain.Inventions.Networking;
 using TowerProtect.App.Networking.Routing.Backend;
 using TowerProtect.App.Networking.Routing.Client;
 using TowerProtect.App.Client.Input;
-using TowerProtect.App.Backend.Entities;
+using TowerProtect.App.Backend.Composition;
 using TowerProtect.Domain.Client.Entities;
 using TowerProtect.App.Client.Receivers;
 using TowerProtect.App.Client.Camera;
 using TowerProtect.Domain.Client.Rendering.Camera;
-using TowerProtect.Domain.Backend.Entities;
 using TowerProtect.App.Client.Interfaces;
 using TowerProtect.Domain.Backend.Worldgen.Mazes;
 using TowerProtect.Domain.Backend.Worldgen.Rooms;
-using TowerProtect.Domain.Backend.Gameplay;
 using TowerProtect.Domain.Config;
-using TowerProtect.Domain.Backend.Physics;
-using TowerProtect.Domain.Backend.Entities.Systems;
+using TowerProtect.App.Backend.Entities;
+using TowerProtect.App.Backend.Progress;
+using TowerProtect.App.Backend.Physics;
+using TowerProtect.App.Backend.Tiles;
+using TowerProtect.App.Client.Display;
 
 namespace TowerProtect;
 
@@ -145,22 +144,23 @@ public static class Program
         {
             // Application
             srv.UseLocalScoped<IBackendOrchestrator, BackendOrchestrator>();
-            srv.UseLocalScoped<IPlayerManager, PlayerManager>();
-            srv.UseLocalScoped<IEntityManager, EntityManager>();
+            srv.UseLocalScoped<IPlayerInvoker, PlayerInvoker>();
+            srv.UseLocalScoped<IEntityInvoker, EntityInvoker>();
             srv.UseLocalScoped<IBroadcastSender, BroadcastSender>();
 
             // Domain
-            srv.UseLocalScoped<IEntitySystem, EntitySystem>();
-            srv.UseLocalScoped<IPlayerSystem, PlayerSystem>();
+            srv.UseLocalScoped<IEntityManager, EntityManager>();
+            srv.UseLocalScoped<IPlayerManager, PlayerManager>();
             srv.UseLocalScoped<ISpawnSystem, SpawnSystem>();
             srv.UseLocalScoped<IEntityFactory, EntityFactory>();
-            srv.UseLocalScoped<ITilemap, Tilemap>();
+            srv.UseLocalScoped<IEntityEnvironment, EntityEnvironment>();
+            srv.UseLocalScoped<ITileManager, TileManager>();
             srv.UseLocalScoped<ITileFactory, TileFactory>();
             srv.UseLocalScoped<IMap, GeneratedMap>();
             srv.UseLocalScoped<IMazeGenerator, WilsonMazeGenerator>();
-            srv.UseLocalScoped<IRoomPlacer, DefaultRoomPlacer>();
+            srv.UseLocalScoped<IRoomPlacer, RoomPlacer>();
             srv.UseLocalScoped<IProgressSystem, ProgressSystem>();
-            srv.UseLocalScoped<IPhysicsSystem, PhysicsSystem>();
+            srv.UseLocalScoped<IPhysicsManager, PhysicsManager>();
             srv.UseLocalScoped<ICollisionGrid, CollisionGrid>();
         }
 
@@ -173,8 +173,8 @@ public static class Program
             srv.UseGameplayScoped<IInputSender, InputSender>();
 
             // Domain
-            srv.UseGameplayScoped<IWorldDisplay, WorldDisplay>();
-            srv.UseGameplayScoped<IEntitiesDisplay, EntitiesDisplay>();
+            srv.UseGameplayScoped<ITerrainDisplayManager, TerrainDisplayManager>();
+            srv.UseGameplayScoped<IEntityDisplayManager, EntityDisplayManager>();
             srv.UseGameplayScoped<ICameraFollow, CameraFollow>();
             srv.UseGameplayScoped<ICameraZoom, CameraZoom>();
         }

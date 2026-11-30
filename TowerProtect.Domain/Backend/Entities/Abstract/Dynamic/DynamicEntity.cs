@@ -4,13 +4,13 @@ using TowerProtect.Domain.Model.Vectors;
 
 namespace TowerProtect.Domain.Backend.Entities.Abstract.Dynamic;
 
-internal abstract class DynamicEntity(Vec2 position, double rotation, byte health,
-    DynamicCollider collider)
+public abstract class DynamicEntity(Vec2 position, double rotation, int health,
+    PhysicalProperties physicalProperties)
     : Entity(position, rotation, health), IUpdateAware
 {
-    public DynamicCollider Collider { get; } = collider;
-
-    public abstract double MovementSpeed { get; }
+    public DynamicCollider Collider { get; } = physicalProperties
+        .DefaultPosition(position)
+        .Build();
 
     public virtual void Update(double deltaTime)
     {

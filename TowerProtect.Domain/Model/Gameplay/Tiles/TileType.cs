@@ -15,7 +15,7 @@ public enum TileType : byte
     SpawnAnimal = 201,
     SpawnMonster = 202,
     SpawnFruit = 203,
-    SpawnMagicNest = 204,
+    SpawnMagicCrystal = 204,
 }
 
 public static class TileTypeExtensions
@@ -33,7 +33,7 @@ public static class TileTypeExtensions
         => self is TileType.Water;
 
     public static bool IsSpawn(this TileType self)
-        => self is TileType.SpawnAnimal or TileType.SpawnMonster or TileType.SpawnFruit or TileType.SpawnMagicNest;
+        => self is TileType.SpawnAnimal or TileType.SpawnMonster or TileType.SpawnFruit or TileType.SpawnMagicCrystal;
 
     public static bool IsInvisible(this TileType self)
         => self is TileType.Air || IsSpawn(self);

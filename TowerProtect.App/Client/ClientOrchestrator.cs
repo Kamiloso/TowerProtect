@@ -16,14 +16,14 @@ internal class ClientOrchestrator(
     IClientRouter clientRouter,
     IInformationDivider informationDivider,
     IInputSender inputSender,
-    IEntitiesDisplay entitiesDisplay,
+    IEntityDisplayManager entityDisplayManager,
     ICameraControl cameraControl) : IClientOrchestrator
 {
     IEnumerable<object> IAwareChain.Children => [
         clientRouter,
         informationDivider,
         inputSender,
-        entitiesDisplay,
+        entityDisplayManager,
         cameraControl,
     ];
 }

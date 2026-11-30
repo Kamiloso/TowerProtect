@@ -1,7 +1,7 @@
 ﻿using AutoInterfaceAttributes;
 using TowerProtect.Domain.Client.Rendering.Camera;
 using TowerProtect.Domain.Inventions.Interfaces;
-using TowerProtect.Domain.Model.Unions;
+using TowerProtect.Domain.Model.Batches;
 using TowerProtect.Domain.Model.Vectors;
 using TowerProtect.App.Client.Interfaces;
 
@@ -17,9 +17,9 @@ internal class CameraControl(
 {
     private Vec2 _followTarget;
 
-    public void Tick(FrameUnion frameUnion)
+    public void Tick(FrameBatch frameBatch)
     {
-        frameUnion.ForPlayer(player => _followTarget = player.Position);
+        frameBatch.ForPlayer(player => _followTarget = player.Position);
     }
 
     public void Update(double deltaTime)

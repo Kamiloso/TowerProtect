@@ -12,12 +12,13 @@ public enum EntityType : byte
     Monster = 3,
     Insect = 4,
     Sniper = 5,
-    Operator = 6,
+    Machine = 6,
     Drone = 7,
     Projectile = 8,
     EnemyProjectile = 9,
     Fruit = 10,
-    MagicNest = 11,
+    MagicCrystal = 11,
+    RootSentiel = 12,
 }
 
 public static class EntityTypeExtensions
@@ -25,42 +26,28 @@ public static class EntityTypeExtensions
     public static string GetTextureName(this EntityType self)
         => Enum.GetName(self) ?? Assets.Unknown;
 
-    public static bool IsTiny(this EntityType self)
-        => self is EntityType.Projectile;
-
     public static bool IsSmall(this EntityType self)
-        => self is EntityType.Insect or EntityType.Drone or EntityType.Fruit;
+        => self is EntityType.Projectile or EntityType.EnemyProjectile or EntityType.Fruit;
 
     public static bool IsMedium(this EntityType self)
-        => self is EntityType.Player or EntityType.Animal or EntityType.Monster
-        or EntityType.Sniper or EntityType.MagicNest;
+        => !self.IsSmall() && !self.IsLarge();
 
     public static bool IsLarge(this EntityType self)
-        => self is EntityType.Operator;
+        => self is EntityType.Machine;
 
     public static bool IsControllable(this EntityType self)
         => self is EntityType.Player or EntityType.Animal or EntityType.Monster
-        or EntityType.Insect or EntityType.Sniper or EntityType.Operator
-        or EntityType.Drone or EntityType.MagicNest;
+        or EntityType.Insect or EntityType.Sniper or EntityType.Machine
+        or EntityType.Drone or EntityType.MagicCrystal;
 
     public static bool IsShootable(this EntityType self)
         => self is EntityType.Projectile or EntityType.EnemyProjectile;
-
-    public static bool HasSimpleRenderer(this EntityType self)
-        => (self.IsControllable() && self is not EntityType.MagicNest) || self.IsShootable();
-
-    public static bool HasCrystalRenderer(this EntityType self)
-        => self is EntityType.MagicNest;
-
-    public static double GetCrystalRotationSpeed(this EntityType self)
-        => self is EntityType.MagicNest ? 2.0 : 0.0;
 
     public static Vec2 GetSize(this EntityType self)
         => new(self.GetSide());
 
     public static double GetSide(this EntityType self) => 0 switch
     {
-        _ when self.IsTiny() => 0.4,
         _ when self.IsSmall() => 0.6,
         _ when self.IsMedium() => 0.8,
         _ when self.IsLarge() => 1.1,

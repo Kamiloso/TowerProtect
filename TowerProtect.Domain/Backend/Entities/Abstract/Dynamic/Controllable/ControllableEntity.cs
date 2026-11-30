@@ -1,42 +1,39 @@
-﻿using TowerProtect.Domain.Backend.Entities.Control;
-using TowerProtect.Domain.Backend.Entities.Physics;
+﻿using TowerProtect.Domain.Backend.Entities.World;
+using TowerProtect.Domain.Backend.Physics;
 using TowerProtect.Domain.Model.Vectors;
 
 namespace TowerProtect.Domain.Backend.Entities.Abstract.Dynamic.Controllable;
 
-internal abstract class ControllableEntity(Vec2 position, byte health,
+public abstract class ControllableEntity(Vec2 position, int health,
     IEntityController controller,
     PhysicalProperties physicalProperties)
     : DynamicEntity(
         position, rotation: 0f, health,
-        collider: physicalProperties.Compile(position, new PhysicalProperties()
-        {
-            Drag = 4.0,
-            Bounciness = 0.0,
-        }))
+        physicalProperties
+            .DefaultExponentialDrag(6.5)
+            .DefaultLinearDrag(32.0))
 {
-    public IEntityController Controller { get; } = controller;
+    protected IEntityController Controller { get; } = controller;
+    
+    public abstract double MovementAcceleration { get; }
+    public override bool RenderingActive => _inputReceived && base.RenderingActive;
 
-    public override bool IsDamageable => true;
-    public override bool IsRendered => _inputReceived && base.IsRendered;
-
+    private bool _lastAttacking;
     private bool _inputReceived;
 
     public override void Update(double deltaTime)
     {
-        if (Controller.InputReceived)
+        if (Controller.TryProduceInput(out double rotation, out bool isMoving, out bool isAttacking))
         {
-            Rotation = Controller.Rotation;
+            Rotation = rotation;
 
-            if (Controller.IsMoving)
+            if (isMoving)
             {
-                MovingStep(deltaTime);
+                Collider.Velocity += Vec2.Radial(Rotation, MovementAcceleration) * deltaTime;
             }
 
-            if (Controller.IsShooting)
-            {
-                ShootingStep(deltaTime);
-            }
+            if (isAttacking) AttackUpdate(deltaTime, _lastAttacking);
+            _lastAttacking = isAttacking;
 
             _inputReceived = true;
         }
@@ -44,10 +41,5 @@ internal abstract class ControllableEntity(Vec2 position, byte health,
         base.Update(deltaTime);
     }
 
-    protected virtual void MovingStep(double deltaTime)
-    {
-        Collider.Velocity += PointVector * MovementSpeed * deltaTime;
-    }
-
-    protected virtual void ShootingStep(double deltaTime) { }
+    protected virtual void AttackUpdate(double deltaTime, bool lastAttacking) { }
 }

@@ -22,12 +22,12 @@ internal static class ScopeRegistryExtensions
 
     private static void AddStartDataScoped(this IServiceCollection srv)
     {
-        Add<StartData>();
-        Add<StartLocalData>();
-        Add<StartRemoteData>();
-        Add<StartMenuData>();
+        Add<StartScope>();
+        Add<StartLocalScope>();
+        Add<StartRemoteScope>();
+        Add<StartMenuScope>();
 
-        void Add<T>() where T : StartData
+        void Add<T>() where T : StartScope
         {
             srv.AddScoped(sp =>
             {
@@ -121,7 +121,7 @@ internal static class ScopeRegistryExtensions
         srv.AddSingleton<Dynamic<I>>();
         srv.AddScoped<I>(sp =>
         {
-            var startData = sp.GetRequiredService<StartData>();
+            var startData = sp.GetRequiredService<StartScope>();
             var scopeType = startData.Type;
 
             return scopeType switch

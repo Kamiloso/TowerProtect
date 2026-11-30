@@ -1,10 +1,12 @@
-﻿using System;
+﻿using AutoInterfaceAttributes;
+using System;
 using System.Collections.Generic;
 using TowerProtect.Domain.Inventions.Tools;
 using TowerProtect.Domain.Model.Vectors;
 
 namespace TowerProtect.Domain.Backend.Worldgen.Mazes;
 
+[AutoInterface(Modifier = "internal", Name = "IMazeGenerator")]
 internal class WilsonMazeGenerator : IMazeGenerator
 {
     public void Fill(Maze maze, Random rng)

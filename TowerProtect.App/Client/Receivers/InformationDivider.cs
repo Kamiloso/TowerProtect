@@ -1,10 +1,10 @@
 ﻿using System;
 using TowerProtect.App.Client.Camera;
+using TowerProtect.App.Client.Display;
 using TowerProtect.App.Networking.Client;
 using TowerProtect.App.Networking.Packets.Requests;
 using TowerProtect.App.Networking.Packets.Responses;
 using TowerProtect.Domain.Client.Entities;
-using TowerProtect.Domain.Display.Tiles;
 using TowerProtect.Domain.Inventions.Interfaces;
 
 namespace TowerProtect.App.Client.Receivers;
@@ -12,8 +12,8 @@ namespace TowerProtect.App.Client.Receivers;
 partial interface IInformationDivider : IStartAware;
 
 internal class InformationDivider(
-    IWorldDisplay worldDisplay,
-    IEntitiesDisplay entitiesDisplay,
+    ITerrainDisplayManager terrainDisplayManager,
+    IEntityDisplayManager entityDisplayManager,
     ICameraControl cameraControl,
     IClientRouter clientRouter) : IInformationDivider
 {
@@ -32,14 +32,14 @@ internal class InformationDivider(
         _playerGuid = initializeDto.PlayerGuid;
         var tilemapData = initializeDto.Tilemap;
 
-        worldDisplay.PushInformation(tilemapData);
+        terrainDisplayManager.PushInformation(tilemapData);
     }
 
     public void OnBroadcast(BroadcastDto broadcastDto)
     {
-        var frameUnion = broadcastDto.ToFrameUnion(_playerGuid);
+        var frameBatch = broadcastDto.ToFrameBatch(_playerGuid);
 
-        cameraControl.Tick(frameUnion);
-        entitiesDisplay.Tick(frameUnion);
+        cameraControl.Tick(frameBatch);
+        entityDisplayManager.Tick(frameBatch);
     }
 }

@@ -1,30 +1,12 @@
-﻿using TowerProtect.Domain.Backend.Entities.Physics;
+﻿using TowerProtect.Domain.Backend.Physics;
 using TowerProtect.Domain.Model.Vectors;
 
 namespace TowerProtect.Domain.Backend.Entities.Abstract.Dynamic;
 
-internal abstract class ShootableEntity(Vec2 position, double rotation,
+public abstract class ShootableEntity(Vec2 position, double rotation, double speed,
     PhysicalProperties physicalProperties)
     : DynamicEntity(
-        position, rotation, health: 0,
-        collider: physicalProperties.Compile(position, new PhysicalProperties()
-        {
-            Drag = 0.0,
-            Bounciness = 1.0,
-        }))
-{
-    public sealed override bool IsDamageable => false;
-
-    private bool _initialized;
-
-    public override void Update(double deltaTime)
-    {
-        if (!_initialized)
-        {
-            Collider.Velocity = PointVector * MovementSpeed;
-            _initialized = true;
-        }
-
-        base.Update(deltaTime);
-    }
-}
+        position, rotation, health: 1,
+        physicalProperties
+            .DefaultVelocity(Vec2.Radial(rotation, speed))
+            .DefaultBounciness(1.0));

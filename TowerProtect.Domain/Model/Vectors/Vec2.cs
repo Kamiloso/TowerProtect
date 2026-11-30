@@ -15,6 +15,7 @@ public readonly record struct Vec2(double x, double y)
     [JsonIgnore] public Vec2 Abs => new(Math.Abs(x), Math.Abs(y));
 
     public Vec2(double xy) : this(xy, xy) { }
+    public static Vec2 Radial(double theta, double magnitude) => Right.Rotate(theta) * magnitude;
 
     public Vec2 Rotate(double angle)
     {

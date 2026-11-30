@@ -6,18 +6,21 @@ using TowerProtect.Domain.Model.Gameplay.Entities;
 
 namespace TowerProtect.Domain.Client.Entities.Rendering.Specific;
 
-internal sealed class CrystalRenderer(EntityType type) : SimpleRenderer(type)
+internal sealed class CrystalRenderer(EntityType entityType) : SimpleRenderer(entityType)
 {
-    protected override Animated<IRenderable> Animate(Guid guid, bool isMain)
+    private const double CrystalRotationSpeed = 2.0;
+
+    protected override Animated<IRenderable> Animate(bool isMain, Guid guid)
         => new(t =>
         {
             int hash1 = guid.GetHashCode(), hash2;
             unchecked { hash2 = hash1 + 1; }
 
-            double rotation = t * Type.GetCrystalRotationSpeed();
+            int sign = hash1 % 2 == 0 ? 1 : -1;
+            double rotation = sign * t * CrystalRotationSpeed;
 
-            var body1 = Body(isMain, hash1).Rotate(rotation);
-            var body2 = Body(isMain, hash2).Rotate(rotation + Math.PI / 4.0);
+            var body1 = SimpleBody(isMain, hash1).Rotate(rotation);
+            var body2 = SimpleBody(isMain, hash2).Rotate(rotation + Math.PI / 4.0);
 
             return new SpriteGroup([body1, body2]);
         });

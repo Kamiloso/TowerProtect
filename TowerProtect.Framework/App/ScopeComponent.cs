@@ -19,7 +19,7 @@ internal class ScopeComponent(
         // TODO: Remove
         if (inputSystem.IsKeyDown("Space"))
         {
-            scopeSwitcher.SwitchScope(new StartLocalData());
+            scopeSwitcher.SwitchScope(new StartLocalScope());
         }
         // END TEMPORARY
 
